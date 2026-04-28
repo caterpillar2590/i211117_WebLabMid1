@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RELIEF OPS — Task Coordination Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <span class="logo-icon">⚡</span>
+        <div class="logo-text">
+          <span class="logo-title">RELIEF OPS</span>
+          <span class="logo-sub">Emergency Coordination Portal</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-status-dot"></div>
+      <span class="header-live">LIVE OPS</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       STAT COUNTERS BAR
+  ═══════════════════════════════════════════ -->
+  <section class="stats-bar">
+    <div class="stat-card stat-active">
+      <span class="stat-number" id="stat-active">0</span>
+      <span class="stat-label">Active Tasks</span>
+    </div>
+    <div class="stat-card stat-critical">
+      <span class="stat-number" id="stat-critical">0</span>
+      <span class="stat-label">Critical</span>
+    </div>
+    <div class="stat-card stat-volunteers">
+      <span class="stat-number" id="stat-volunteers">4</span>
+      <span class="stat-label">Volunteers</span>
+    </div>
+    <div class="stat-card stat-complete">
+      <span class="stat-number" id="stat-complete">0</span>
+      <span class="stat-label">Completed</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN LAYOUT
+  ═══════════════════════════════════════════ -->
+  <main class="main-layout">
+
+    <!-- LEFT: TASK BOARD -->
+    <section class="task-board">
+
+      <!-- Toolbar -->
+      <div class="board-toolbar">
+        <div class="toolbar-left">
+          <h2 class="board-title">TASK BOARD</h2>
+          <span class="task-count-badge" id="task-count-badge">0 tasks</span>
+        </div>
+        <div class="toolbar-right">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Search tasks..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Priority Filter Tabs -->
+      <div class="priority-filters" id="priority-filters">
+        <button class="pill pill-all active" data-priority="all">ALL</button>
+        <button class="pill pill-critical" data-priority="critical">⚡ CRITICAL</button>
+        <button class="pill pill-high" data-priority="high">🔴 HIGH</button>
+        <button class="pill pill-medium" data-priority="medium">🟡 MEDIUM</button>
+        <button class="pill pill-low" data-priority="low">🟢 LOW</button>
+      </div>
+
+      <!-- Task Cards Grid -->
+      <div class="task-grid" id="task-grid">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No tasks yet. Hit <strong>+</strong> to create one.</p>
+        </div>
+      </div>
+
+      <!-- FAB -->
+      <button class="fab" id="fab-new-task" title="Create new task">+</button>
+    </section>
+
+    <!-- RIGHT: VOLUNTEERS SIDEBAR -->
+    <aside class="volunteers-sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">VOLUNTEERS</h2>
+        <button class="btn-register" id="btn-register">+ Register</button>
+      </div>
+      <div class="volunteers-list" id="volunteers-list">
+        <!-- Volunteer cards injected here -->
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL: CREATE TASK
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+    <div class="modal" id="modal-create-task" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">NEW TASK</h3>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Task Title -->
+        <div class="form-group">
+          <label class="form-label" for="task-title">Task Title <span class="required">*</span></label>
+          <input
+            type="text"
+            id="task-title"
+            class="form-input"
+            placeholder="Min 5 characters…"
+            maxlength="80"
+            autocomplete="off"
+          />
+          <span class="field-error" id="title-error">Title must be at least 5 characters.</span>
+        </div>
+
+        <!-- Priority -->
+        <div class="form-group">
+          <label class="form-label" for="task-priority">Priority <span class="required">*</span></label>
+          <select id="task-priority" class="form-input form-select">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="critical">⚡ Critical</option>
+          </select>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label class="form-label" for="task-desc">
+            Description
+            <span class="char-count" id="desc-char-count">0 / 200</span>
+          </label>
+          <textarea
+            id="task-desc"
+            class="form-input form-textarea"
+            placeholder="Optional — max 200 characters…"
+            maxlength="200"
+            rows="3"
+          ></textarea>
+          <span class="field-error" id="desc-error">Description cannot exceed 200 characters.</span>
+        </div>
+
+        <!-- Min Volunteers -->
+        <div class="form-group">
+          <label class="form-label" for="task-min-vol">Min. Volunteers Required</label>
+          <input type="number" id="task-min-vol" class="form-input" value="1" min="1" max="50" />
+        </div>
+
+        <!-- Required Skills -->
+        <div class="form-group">
+          <label class="form-label">Required Skills</label>
+          <div class="skills-checkboxes">
+            <label class="skill-check"><input type="checkbox" value="First Aid" /> First Aid</label>
+            <label class="skill-check"><input type="checkbox" value="Medical" /> Medical</label>
+            <label class="skill-check"><input type="checkbox" value="Logistics" /> Logistics</label>
+            <label class="skill-check"><input type="checkbox" value="Engineering" /> Engineering</label>
+            <label class="skill-check"><input type="checkbox" value="Search & Rescue" /> Search &amp; Rescue</label>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btn-cancel-task">Cancel</button>
+        <button class="btn-create" id="btn-create-task">CREATE TASK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL: REGISTER VOLUNTEER
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="vol-modal-overlay" aria-hidden="true">
+    <div class="modal" id="modal-register-vol" role="dialog" aria-modal="true" aria-labelledby="vol-modal-title">
+      <div class="modal-header">
+        <h3 id="vol-modal-title">REGISTER VOLUNTEER</h3>
+        <button class="modal-close" id="vol-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label class="form-label" for="vol-name">Full Name <span class="required">*</span></label>
+          <input type="text" id="vol-name" class="form-input" placeholder="Jane Doe" autocomplete="off"/>
+          <span class="field-error" id="vol-name-error">Name is required.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="vol-email">Email <span class="required">*</span></label>
+          <input type="email" id="vol-email" class="form-input" placeholder="jane@example.com" autocomplete="off"/>
+          <span class="field-error" id="vol-email-error">A valid email is required.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          <div class="skills-checkboxes">
+            <label class="skill-check"><input type="checkbox" name="vol-skill" value="First Aid" /> First Aid</label>
+            <label class="skill-check"><input type="checkbox" name="vol-skill" value="Medical" /> Medical</label>
+            <label class="skill-check"><input type="checkbox" name="vol-skill" value="Logistics" /> Logistics</label>
+            <label class="skill-check"><input type="checkbox" name="vol-skill" value="Engineering" /> Engineering</label>
+            <label class="skill-check"><input type="checkbox" name="vol-skill" value="Search & Rescue" /> Search &amp; Rescue</label>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btn-cancel-vol">Cancel</button>
+        <button class="btn-create" id="btn-submit-vol">REGISTER</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
